@@ -1,6 +1,6 @@
 {
   "name": "promptengine",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Turn rough requests (\"create an API for this and wire it into the UI\", \"improve the CSS\") into grounded task specs before Claude builds anything, asking only what the codebase cannot answer. Also turns new initiatives into reviewed briefs and plans. For larger changes it can run a team of parallel agents that build pieces against agreed contracts, then merge and test them.",
   "author": {
     "name": "CaZ-dev"
@@ -16,5 +16,8 @@
     "clarification",
     "multi-agent"
   ],
-  "icon": "./assets/icon.png"
+  "icon": "./assets/icon.png",
+  "network": {
+    "hosts": []
+  }
 }
