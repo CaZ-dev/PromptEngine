@@ -1,7 +1,7 @@
 # Clarity rules
 
-Use these when reviewing an Initiative Brief. `scripts/lint_brief.py` checks the mechanical ones;
-the rules marked *(judgement)* need you to read the brief.
+Use these when reviewing an Initiative Brief. Most rules are mechanical: check them literally. The
+rules marked *(judgement)* need you to weigh the brief as a whole.
 
 ## Severities
 

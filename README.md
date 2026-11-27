@@ -4,8 +4,12 @@ A plugin for **Claude Code** and **Codex** that turns the way you actually ask f
 for this and implement it in the UI", "improve the CSS of my UI", "based on this doc please build X")
 into a precise, codebase-grounded task before the agent starts building.
 
-One plugin folder serves both tools: they share the same skills, hook and scripts, and each has its
-own manifest.
+It comes as two plugins, each working in both tools:
+
+- **`promptengine`**: the skills and agents. Markdown only, no scripts. This is the one listed in the
+  Claude plugin directory.
+- **`promptengine-nudge`** (optional): a local prompt hook that spots vague requests automatically, so
+  you can keep typing the way you do now. Installed from this repository.
 
 ## Why
 
@@ -20,7 +24,7 @@ round with recommended defaults, and builds against acceptance criteria it can c
 ```
 your usual prompt
   │
-  ├─ hook: looks vague? ──► adds a note pointing the agent at the refine skill
+  ├─ nudge hook (optional add-on): looks vague? ──► adds a note pointing the agent at refine
   │
   ▼
 refine
@@ -57,24 +61,36 @@ tester     runs the full suite, checks every "done when", writes test-report.md;
 
 | Skill | Command | Use it for |
 | --- | --- | --- |
-| refine | `/promptengine:refine <request>` | Everyday build requests. Usually triggered for you by the hook or by the agent recognising a vague request. |
+| refine | `/promptengine:refine <request>` | Everyday build requests. Triggered by the agent recognising a vague request, or by the nudge add-on. |
 | profile | `/promptengine:profile` | Run once per repo. Writes a short "Project profile" (stack, commands, layout, API and UI patterns, tokens) into `CLAUDE.md` or `AGENTS.md`, so later tasks need fewer searches and questions. |
 | intake | `/promptengine:intake` | A new initiative or greenfield app: raw notes → structured brief → gap questions. |
 | review | `/promptengine:review` | Clarity check of a brief: score, verdict, vague wording, goals without numbers, contradictions. |
 | plan | `/promptengine:plan` | From a brief: project plan, PRD, technical design, task breakdown or readiness review. |
 | team | `/promptengine:team <request>` | Bigger changes that split into 3+ parallel pieces: breaks the work into markdown files with fixed contracts, runs one agent per piece, then merges and tests. |
 
-### The hook
+### The nudge add-on (optional)
 
-On every prompt, a small local script (`hooks/scripts/nudge_vague_prompt.py`, Python 3 standard
-library) checks for an underspecified build request. It looks for an action word together with signals
+`promptengine-nudge` adds a hook. On every prompt, a small local script
+(`plugins/promptengine-nudge/hooks/scripts/nudge_vague_prompt.py`, Python 3 standard library) checks for an underspecified build request. It looks for an action word together with signals
 such as a very short prompt, vague words ("improve", "better", "modern"), "this/that" with nothing
 named, or "based on this doc". When it finds one, it adds a one-line note to the agent's context. It never
 blocks the prompt. Slash commands, questions, short replies like "yes go ahead", and specific requests
 with file paths are left alone.
 
 - Skip it for one prompt by adding `--raw` to the prompt.
-- Turn it off with the environment variable `PROMPTENGINE_NUDGE=off`.
+- Turn it off with the environment variable `PROMPTENGINE_NUDGE=off`, or uninstall the add-on.
+
+Without the add-on, everything still works: the agent often spots vague requests from the `refine`
+skill's description alone, and you can always start a request with `/promptengine:refine`.
+
+### Brief checker (command line)
+
+`tools/lint_brief.py` scores a brief with the same mechanical rules the `review` skill applies (Python
+3, standard library only). It lives outside the plugin folders, so it isn't installed with them:
+
+```bash
+python3 tools/lint_brief.py initiatives/my-initiative/brief.md
+```
 
 ## Install
 
@@ -85,9 +101,11 @@ Inside Claude Code:
 ```
 /plugin marketplace add CaZ-dev/PromptEngine
 /plugin install promptengine@promptengine
+/plugin install promptengine-nudge@promptengine     # optional: automatic vague-prompt check
 ```
 
-Restart Claude Code afterwards. The repository must be readable by whoever installs it. To try a local
+Once PromptEngine is listed in the Claude plugin directory, you can also install the core plugin from
+there; the nudge add-on always comes from this repository. Restart Claude Code afterwards. The repository must be readable by whoever installs it. To try a local
 checkout without installing:
 
 ```bash
@@ -101,10 +119,11 @@ In a terminal:
 ```bash
 codex plugin marketplace add CaZ-dev/PromptEngine
 codex plugin add promptengine@promptengine
+codex plugin add promptengine-nudge@promptengine      # optional: automatic vague-prompt check
 ```
 
-Then start Codex, run `/hooks`, and approve the PromptEngine hook. Codex doesn't run a plugin's hooks
-until you have reviewed them. The skills work without the hook; you just have to call `refine` yourself.
+If you installed the nudge add-on, start Codex, run `/hooks`, and approve its hook. Codex doesn't run a
+plugin's hooks until you have reviewed them.
 To get updates later, run `codex plugin marketplace upgrade promptengine`.
 
 ## Usage in Claude Code
@@ -125,8 +144,8 @@ wrong. Commit it so your team shares it. Run it again when the stack changes.
 create an api for invoice disputes and show it in the ui
 ```
 
-1. **It notices the request is vague.** It doesn't block anything; it tells Claude to work out the
-   details before building.
+1. **It notices the request is vague**, from the `refine` skill's description, or, with the nudge
+   add-on, from a local check of your prompt. It tells Claude to work out the details before building.
 2. **Claude looks things up instead of guessing.** It reads the project profile, any doc you mentioned,
    and the closest similar endpoint or page in your code.
 3. **It asks once, only what it can't find out**, with a recommended answer for each:
@@ -196,12 +215,12 @@ of `/`.
 Install it as shown under [Install › Codex](#codex), then check:
 
 ```bash
-codex plugin list        # should show: promptengine@promptengine  installed, enabled
+codex plugin list        # should show promptengine@promptengine (and promptengine-nudge) installed, enabled
 ```
 
-Start `codex`, type `/hooks`, and approve the PromptEngine hook. Codex doesn't run a plugin's hook until
-you've reviewed it. If you skip this step, everything still works, but you'll need to call
-`$promptengine:refine` yourself on vague requests.
+If you installed the nudge add-on, start `codex`, type `/hooks`, and approve its hook. Codex doesn't run
+a plugin's hook until you've reviewed it. Without the add-on, everything still works, but you may need
+to call `$promptengine:refine` yourself on vague requests.
 
 ### 2. Once per project: let it learn your codebase
 
@@ -222,7 +241,8 @@ Code, it adds an `@AGENTS.md` line to `CLAUDE.md` so both tools read the same co
 create an api for invoice disputes and show it in the ui
 ```
 
-1. **The hook notices the request is vague** and tells Codex to work out the details first.
+1. **It notices the request is vague** (from the skill's description, or the nudge add-on's check) and
+   works out the details first.
 2. **Codex looks things up:** the profile, any doc you mention, and the closest similar endpoint or page
    in your code.
 3. **It asks you once, with recommended answers.** Reply `defaults are fine`, or change only what you want.
@@ -251,8 +271,8 @@ plugins can't define agents themselves.
 **Tips**
 
 - **Working from a doc:** give the path, e.g. `based on docs/prd.md, build the dispute flow`.
-- **Skipping the check once:** add `--raw` to the prompt.
-- **Turning the check off:** start Codex with `PROMPTENGINE_NUDGE=off codex`.
+- **Skipping the nudge check once:** add `--raw` to the prompt.
+- **Turning the nudge check off:** start Codex with `PROMPTENGINE_NUDGE=off codex`.
 - **Getting updates:** run `codex plugin marketplace upgrade promptengine`.
 
 ## If the commands don't show up
@@ -262,8 +282,8 @@ plugins can't define agents themselves.
   the update there to get the latest version.
 - **Codex, skills don't show after `$`:** run `codex plugin list` and check that
   `promptengine@promptengine` shows as "installed, enabled", then start a new Codex session.
-- **Codex, vague prompts aren't picked up:** run `/hooks` and check that the PromptEngine hook is
-  approved and enabled.
+- **Vague prompts aren't picked up:** install the `promptengine-nudge` add-on (in Codex, also approve its
+  hook in `/hooks`), or start the request with `/promptengine:refine` (`$promptengine:refine` in Codex).
 
 ## Layout
 
@@ -274,16 +294,24 @@ plugins/promptengine/
   .claude-plugin/plugin.json               # Claude Code manifest
   .codex-plugin/plugin.json                # Codex manifest
   assets/icon.png
+  README.md                                # the directory reads this one
   agents/   team-worker.md, team-integrator.md, team-tester.md
-  hooks/hooks.json, hooks/scripts/nudge_vague_prompt.py
   skills/
     refine/   SKILL.md, references/task-types.md, references/spec-template.md
     profile/  SKILL.md
     intake/   SKILL.md, references/brief-template.md
-    review/   SKILL.md, references/clarity-rules.md, scripts/lint_brief.py
+    review/   SKILL.md, references/clarity-rules.md
     plan/     SKILL.md, references/deliverables.md
     team/     SKILL.md, references/work-files.md
+plugins/promptengine-nudge/                # optional add-on, not in the directory
+  .claude-plugin/plugin.json, .codex-plugin/plugin.json, README.md
+  hooks/hooks.json, hooks/scripts/nudge_vague_prompt.py
+tools/lint_brief.py                        # command-line brief checker
 ```
+
+The Claude plugin directory submission uses **Plugin path `plugins/promptengine`**. The directory only
+accepts hooks and scripts from verified organizations, which is why those live in the add-on and in
+`tools/`.
 
 ## License
 

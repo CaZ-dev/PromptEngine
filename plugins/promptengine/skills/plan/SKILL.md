@@ -11,7 +11,7 @@ Find the brief: the path the user gives, or `initiatives/*/brief.md` (ask which 
 several). If there is no brief, offer the intake skill first. If the user declines, work from what
 they gave you and say the output rests on unreviewed input.
 
-Run the review skill's checks (`../review/scripts/lint_brief.py` plus its judgement rules). If the
+Run the review skill's checks (all of `../review/references/clarity-rules.md`). If the
 verdict is **Not ready**, show the blocking issues and ask whether to resolve them first or proceed
 with them as assumptions. Do not silently plan past a blocking gap.
 

@@ -40,7 +40,8 @@ codex plugin add promptengine@promptengine
 ## Getting started
 
 1. Run `/promptengine:profile` once in your project (in Codex: `$promptengine:profile`).
-2. Type requests the way you normally do. Vague ones are refined first; clear, small ones are just done.
+2. Type requests the way you normally do, or start them with `/promptengine:refine`. Vague ones are
+   refined first; clear, small ones are just done.
 3. For a new app or initiative, start with `/promptengine:intake`. For a big change with several
    independent parts, use `/promptengine:team`.
 
@@ -48,16 +49,10 @@ Full guide: https://github.com/CaZ-dev/PromptEngine#readme
 
 ## What it runs, reads and writes
 
-PromptEngine sends no data anywhere and makes no network requests of its own. It has no MCP servers
-and stores nothing outside your project.
+This plugin contains only Markdown instructions (skills and agents) and an icon. It has no hooks, no
+scripts, no MCP servers, sends no data anywhere, makes no network requests of its own, and stores
+nothing outside your project. What the agent does while following the skills:
 
-- **Prompt hook (`hooks/scripts/nudge_vague_prompt.py`).** Runs locally on every prompt you send. It
-  reads the prompt text, checks it against word patterns, and when a build request looks vague, adds
-  a one-line note to the agent's context suggesting the `refine` skill. It never blocks or changes
-  your prompt, makes no network calls, and writes no files. Python 3 standard library only. Skip it
-  for one prompt with `--raw`, or turn it off with the environment variable `PROMPTENGINE_NUDGE=off`.
-- **Brief checker (`skills/review/scripts/lint_brief.py`).** Run by the `review` skill on a brief file
-  you point it at. Reads the file and prints findings. No network, no writes.
 - **Files the skills write in your project:** `CLAUDE.md` / `AGENTS.md` (profile section),
   `initiatives/<name>/` (briefs and plans), `.claude/specs/` (saved task specs), and
   `.promptengine/work/<feature>/` (team work files).

@@ -138,7 +138,7 @@ def lint(md):
 
     if not present:
         add("blocking", "title", "No template headings found.",
-            "Write the brief with the ## headings from the intake skill's brief-template.md.")
+            "Write the brief with the ## headings from plugins/promptengine/skills/intake/references/brief-template.md.")
 
     for key, heading, required, recommended, min_words, checks in SECTIONS:
         text = sections[key]

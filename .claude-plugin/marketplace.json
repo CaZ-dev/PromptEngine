@@ -11,7 +11,7 @@
       "name": "promptengine",
       "source": "./plugins/promptengine",
       "description": "Turn rough requests into grounded task specs before the agent builds, run larger changes with a team of parallel agents, and turn new initiatives into reviewed briefs and plans.",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "category": "productivity",
       "keywords": [
         "prompting",
@@ -21,6 +21,17 @@
         "prd",
         "clarification",
         "multi-agent"
+      ]
+    },
+    {
+      "name": "promptengine-nudge",
+      "source": "./plugins/promptengine-nudge",
+      "description": "Optional add-on: a local prompt hook that spots vague build requests and points the agent at the promptengine refine skill.",
+      "version": "0.5.0",
+      "category": "productivity",
+      "keywords": [
+        "prompting",
+        "hook"
       ]
     }
   ]

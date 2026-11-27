@@ -14,23 +14,24 @@ Use the file the user names, or the text they pasted. If it is not in the Initia
 (the `##` headings in `../intake/references/brief-template.md`), say so and offer to restructure it
 with the intake skill first; the mechanical checks depend on those headings.
 
-## 2. Run the mechanical checks
+## 2. Apply the mechanical checks
 
-```bash
-python3 "<this skill's directory>/scripts/lint_brief.py" path/to/brief.md
-```
+Go through `references/clarity-rules.md` section by section and check the brief against every rule
+not marked *(judgement)*: empty required sections, missing deliverable, items both in and out of scope,
+goals without numbers, the listed vague words, empty out-of-scope / constraints / timeline, timelines
+without a date, a tech design with no stack, requirements without MUST / SHOULD / COULD, paragraphs
+where a list belongs, undefined abbreviations, and leftover TBD / TODO.
 
-For pasted text, write it to a temporary file first, or pipe it in with `-` as the path.
-Use `--json` if you want to process the result. If Python is not available, apply the mechanical
-rules from `references/clarity-rules.md` by hand.
+Be literal: quote the exact words that break a rule. Skip a hit that is clearly harmless (an
+abbreviation everyone at the company uses, "some" in a sentence that needs no number).
 
 ## 3. Add judgement
 
-Read the brief yourself and apply the *(judgement)* rules in `references/clarity-rules.md`:
-contradictions, scope that would not move the goals, generic users, untestable requirements,
-missing owners, assumptions stated as fact. The script cannot see these, and they are often the
-issues that matter most. Drop any script finding that is clearly a false positive (for example an
-abbreviation the user's whole company uses, or "some" used harmlessly), and say you dropped it.
+Apply the *(judgement)* rules too: contradictions, scope that would not move the goals, generic users,
+untestable requirements, missing owners, assumptions stated as fact. These are often the issues that
+matter most.
+
+Then compute the score and verdict exactly as the rules file describes.
 
 ## 4. Report
 

@@ -1,0 +1,24 @@
+{
+  "name": "promptengine-nudge",
+  "version": "0.5.0",
+  "description": "Optional add-on for PromptEngine: a local prompt hook that spots vague build requests (\"create an api for this\", \"improve the css\") and points the agent at the promptengine refine skill. Never blocks or changes your prompt; no network access.",
+  "author": {
+    "name": "CaZ-dev"
+  },
+  "repository": "https://github.com/CaZ-dev/PromptEngine",
+  "license": "MIT",
+  "keywords": [
+    "prompting",
+    "hook",
+    "clarification"
+  ],
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "PromptEngine Nudge",
+    "shortDescription": "Spot vague build requests and refine them first",
+    "developerName": "CaZ-dev",
+    "category": "Productivity",
+    "brandColor": "#2742A6",
+    "websiteURL": "https://github.com/CaZ-dev/PromptEngine"
+  }
+}

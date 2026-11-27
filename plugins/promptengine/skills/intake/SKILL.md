@@ -30,8 +30,8 @@ While mapping:
 ## 2. Review it
 
 Save the draft to `initiatives/<kebab-case-title>/brief.md` (create the folder; ask for a title if
-there is none), then apply the review skill to it: run its `scripts/lint_brief.py` and its
-judgement rules from `../review/references/clarity-rules.md`.
+there is none), then apply the review skill to it: check it against every rule in
+`../review/references/clarity-rules.md`.
 
 ## 3. Show the draft and ask
 
